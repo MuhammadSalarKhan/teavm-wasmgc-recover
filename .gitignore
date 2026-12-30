@@ -1,0 +1,10 @@
+﻿__pycache__/
+*.py[cod]
+*.html
+*.wasm
+*.wat
+*.bin
+*.epk
+*.tsv
+output/
+reconstructed_src/
