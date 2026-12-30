@@ -1,20 +1,25 @@
 # teavm-wasmgc-recover
 
-A lightweight, zero-dependency Python CLI toolkit for unpacking **TeaVM WasmGC** web bundles, decoding stripped binary **teadbg** symbol tables, and reconstructing package-organized .wat and .java source trees.
+A Python command line tool (with no external dependencies) for de-packaging TeaVM WasmGC web applications, analysing and decoding minimally-processed `teadbg` binary symbol information, and reconstructing `.wat` and `.java` files organised by package.
 
 ## Features
-- **Container & XZ Stream Extraction:** Decodes base64-packed EAG\ / offline HTML payloads and carves out embedded XZ streams (classes.wasm and classes.teadbg.bin).
-- **TeaVM teadbg Binary Parser:** Decodes ULEB128 string pools (teavm_str), hierarchical package trees (teavm_pkg), class tables (teavm_cls), and method tables (teavm_mtd).
-- **Call-Depth Deduplication (teavm_line):** Walks TeaVM's DWARF-inspired PC/line bytecode state machine while tracking ENTER_METHOD / EXIT_METHOD depth so inlined helper methods are not duplicated into caller classes.
-- **Package Slicing & WAT-to-Java Lifting:** Disassembles WasmGC via Binaryen (wasm-dis), annotates functions with Class::method headers, splits into package directories, and lifts folded S-expressions into Java skeletons.
+
+- Base64-decoding of `EAG$WASM`/HTML (online/offline) and extraction of XZ-encoded `classes.wasm` and `classes.teadbg.bin` information.
+- Decoding of TeaVM `teadbg` binary data including:
+  - `teavm_str` – ULEB128 encoded strings.
+  - `teavm_pkg` – package tree structure.
+  - `teavm_cls` – class information.
+  - `teavm_mtd` – method information.
+- Analysis of TeaVM's DWARF-like PC/line bytecode state machine. `ENTER_METHOD` and `EXIT_METHOD` depths are tracked to prevent duplication of inlined helper methods into a calling class's code.
+- Disassembly (using Binaryen's `wasm-dis`) of WasmGC applications, adding `Class::method` header information to functions, dividing information into package sub-directories, and lifting folded S-expressions into Java code.
 
 ## Requirements
-- Python 3.10+ (standard library only)
-- Binaryen (wasm-dis with --enable-gc --enable-reference-types)
+
+- Python 3.10+ (only standard library modules used).
+- [Binaryen](https://github.com) (with `--enable-gc` and `--enable-reference-types` options for `wasm-dis`).
 
 ## Usage
-    python teavm_recover.py bundle.html --pkg com.example --wasm-dis C:\binaryen\bin\wasm-dis.exe -o output
-    python teavm_recover.py classes.wasm --teadbg classes.teadbg.bin --pkg com.example -o output
 
-## Disclaimer
-Intended strictly for educational reverse engineering, compiler research, and security auditing of software you own or have permission to analyze.
+```bash
+python teavm_recover.py bundle.html --pkg com.example --wasm-dis C:\binaryen\bin\wasm-dis.exe -o output
+python teavm_recover.py classes.wasm --teadbg classes.teadbg.bin --pkg com.example -o output
